@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ping</title>
+    <meta name="description" content="A pitch-black sea cave. You can only see by sonar, and something else can hear it." />
+    <meta name="theme-color" content="#02090d" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-label="A dark cave seen by sonar"></canvas>
+    <a class="home" href="../">← Experiments</a>
+    <div class="hud"><span id="depth">Cave 1</span><button id="sound" type="button">Sound on</button></div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <section class="panel" id="panel">
+      <h1 id="title">Ping</h1>
+      <p id="text">It’s pitch black down here. Send out a ping to see the cave, then find the way out, marked in green. Something else is listening.</p>
+      <button id="go" type="button">Dive</button>
+      <small><b>Tap</b> or press space to ping. <b>Hold</b> or use the arrow keys to swim.</small>
+    </section>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
