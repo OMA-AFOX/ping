@@ -2,7 +2,7 @@
 
 A pitch-black sea cave. You can only see by sonar, and something else can hear it.
 
-**Try it:** https://oma-afox.github.io/arthur-fox-consulting/experiments/ping/
+**Try it:** https://afox.im/experiments/ping/
 
 ## How it works
 
