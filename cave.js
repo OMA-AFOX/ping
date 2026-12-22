@@ -26,6 +26,13 @@ export function makeCave(rand = Math.random) {
   throw new Error('No cave found');
 }
 
+/** How solid the rock is at a point, from 0 (open water) to 1. Blends between cells, which rounds off the walls. */
+export function rock(map, x, y) {
+  const fx = x - 0.5, fy = y - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy;
+  const at = (cx, cy) => map[cy]?.[cx] ?? 1;
+  return (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v;
+}
+
 export function distances(map, [sx, sy]) {
   const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(-1)), queue = [[sx, sy]];
   dist[sy][sx] = 0;

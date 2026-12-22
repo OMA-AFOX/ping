@@ -10,10 +10,14 @@ Tap or press space to ping. Hold, or use the arrow keys, to swim. The way out sh
 
 ## Files
 
-Plain HTML, CSS and JavaScript. There is nothing to install or build.
+HTML, CSS and JavaScript. There is nothing to install or build.
 
 - `cave.js`: makes the caves and measures swimming distances.
-- `main.js`: sonar, creatures, sound and drawing. Difficulty is in `TUNE`.
+- `main.js`: the rules, creatures and controls. Difficulty is in `TUNE`.
+- `scene.js`: the 3D sonar picture. The cave is tens of thousands of dots that the graphics card lights up as each ping reaches them.
+- `models.js` and `kit.js`: the diver, the creature and the diving bell, built in code.
+- `sound.js`: every sound, made on the spot. Creatures are heard from the side they are on.
+- `vendor/three.js`: a cut-down build of [three.js](https://threejs.org) (MIT licence).
 
 ## Run it
 
@@ -29,6 +33,5 @@ This repo has no website of its own. [arthur-fox-consulting](https://github.com/
 
 This is a first version. Ideas for making it better:
 
-- Stereo sound, so you can hear which side they are on
 - Creatures that behave differently
 - Something to collect, so the short way out is not always the best one
