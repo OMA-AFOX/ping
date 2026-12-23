@@ -94,7 +94,7 @@ export function makeScene(canvas, { reach, speed, fade }) {
   const rings = Array.from({ length: PINGS }, () => { const o = new Mesh(new RingGeometry(0.985, 1, 96).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#7ef0ff', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, depthTest: false })); o.visible = false; scene.add(o); return { o, at: -99 }; });
 
   // ---------- the diver and what lives here ----------
-  const diver = makeDiver(), lamp = new PointLight('#bdf3ff', 5, 5, 1.6); diver.root.position.y = 0.8; scene.add(diver.root, lamp, new HemisphereLight('#8fd8ff', '#05202c', 0.9));
+  const diver = makeDiver(), lamp = new PointLight('#fff0dc', 7, 5, 1.6); diver.root.position.y = 0.8; scene.add(diver.root, lamp, new HemisphereLight('#8fd8ff', '#05202c', 0.9));
   const beasts = Array.from({ length: 5 }, () => { const b = makeBeast(), light = new PointLight('#9ff0ff', 0, 4, 1.5), glow = new Mesh(b.lure, new MeshBasicMaterial({ color: '#d8fbff' })); b.root.add(glow, light); light.position.set(0.95, 0.95, 0); b.root.visible = false; scene.add(b.root); return { ...b, light, glow, facing: 0 }; });
 
   // Specks drifting in the water near you
@@ -118,6 +118,7 @@ export function makeScene(canvas, { reach, speed, fade }) {
     let spin = (-me.a - diver.root.rotation.y) % (Math.PI * 2); if (spin > Math.PI) spin -= Math.PI * 2; if (spin < -Math.PI) spin += Math.PI * 2;
     diver.root.rotation.y += spin * (1 - Math.exp(-9 * dt)); diver.root.rotation.x = spin * -0.35; diver.root.scale.setScalar(1.25);
     diver.legs.forEach((l, i) => { const a = Math.sin(t * (3 + moving * 7) + i * Math.PI) * (0.16 + moving * 0.42); l.hip.rotation.z = a; l.knee.rotation.z = a * 0.7 - 0.12; });
+    diver.tail.rotation.y = Math.sin(t * (1.6 + moving * 4)) * (0.22 + moving * 0.2) - spin * 0.5; diver.tip.rotation.y = Math.sin(t * (1.6 + moving * 4) - 0.9) * (0.3 + moving * 0.22) - spin * 0.4; diver.tail.rotation.z = -0.08;
     diver.arms.forEach((a, i) => { a.rotation.y = (i ? 1 : -1) * (0.15 + Math.sin(t * 1.4) * 0.08) * (1 - moving); });
     lamp.position.set(me.x, 2.3, me.y + 0.6); dust.material.uniforms.me.value.set(me.x, 0, me.y);
 

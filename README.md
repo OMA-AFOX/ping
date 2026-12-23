@@ -15,7 +15,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `cave.js`: makes the caves and measures swimming distances.
 - `main.js`: the rules, creatures and controls. Difficulty is in `TUNE`.
 - `scene.js`: the 3D sonar picture. The cave is tens of thousands of dots that the graphics card lights up as each ping reaches them.
-- `models.js` and `kit.js`: the diver, the creature and the diving bell, built in code.
+- `models.js` and `kit.js`: the fox, the creature and the diving bell, built in code.
 - `sound.js`: every sound, made on the spot. Creatures are heard from the side they are on.
 - `vendor/three.js`: a cut-down build of [three.js](https://threejs.org) (MIT licence).
 

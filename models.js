@@ -1,24 +1,31 @@
-// The diver, the thing in the dark, and the bell that takes you home. All face along +x.
+// The fox, the thing in the dark, and the bell that takes you home. All face along +x.
 import { ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, SphereGeometry, TorusGeometry, mergeGeometries } from './vendor/three.js';
 import { joint, loft, mesh, tint } from './kit.js';
 
 const join = (...g) => mergeGeometries(g.map((x) => (x.index ? x.toNonIndexed() : x)));
 const ball = (r, c, x, y, z, d = 1) => tint(new IcosahedronGeometry(r, d), c).translate(x, y, z);
 
+/** A fox in a stripy swimsuit, with goggles, flippers and one tank of air */
 export function makeDiver() {
-  const root = new Group(), SUIT = '#2b5f74', TRIM = '#ffb02e', SKIN = '#f0bd97';
+  const root = new Group(), FUR = '#ff7a26', DARK = '#d9601c', CREAM = '#fff1dc', SOCK = '#43262b', RED = '#e8374a', WHITE = '#fff6ea', TRIM = '#ffd23f', GLASS = '#7df0ff';
+  const stripes = [-0.34, -0.25, -0.16, -0.07, 0.02, 0.11, 0.2], hip = (x) => [0.115 + 0.035 * Math.sin((x + 0.34) * 3.4), 0.15 + 0.06 * Math.sin((x + 0.34) * 3.6)];
+  const suit = stripes.slice(0, -1).flatMap((x, i) => { const c = i % 2 ? WHITE : RED, [a, b] = hip(x), [p, q] = hip(stripes[i + 1]); return [[x + 0.001, 0, 0, a, b, c], [stripes[i + 1], 0, 0, p, q, c]]; });
+  const ear = (z) => { const side = Math.sign(z), set = (g) => g.rotateZ(0.95).rotateX(side * 0.62).translate(0.37, 0.13, z); return join(set(tint(new ConeGeometry(0.115, 0.3, 6), FUR).scale(0.5, 1, 1).translate(0, 0.14, 0)), set(tint(new ConeGeometry(0.05, 0.13, 6), SOCK).scale(0.62, 1, 1).translate(0, 0.235, 0)), set(tint(new ConeGeometry(0.06, 0.17, 6), CREAM).scale(0.3, 1, 1).translate(0.045, 0.1, 0))); };
   root.add(mesh(join(
-    loft([[-0.34, 0, 0, 0.1, 0.13, SUIT], [-0.1, 0, 0, 0.13, 0.17, SUIT], [0.16, 0.01, 0, 0.14, 0.2, SUIT], [0.3, 0.02, 0, 0.09, 0.11, SUIT]], 8),
-    ball(0.13, SUIT, 0.42, 0.05, 0), loft([[0.44, 0.03, 0, 0.09, 0.11, '#9df4ff'], [0.555, 0.02, 0, 0.07, 0.09, '#d8fdff']], 8),
-    tint(new CylinderGeometry(0.085, 0.085, 0.46, 9), TRIM).rotateZ(Math.PI / 2).translate(-0.02, 0.2, 0.09), tint(new CylinderGeometry(0.085, 0.085, 0.46, 9), TRIM).rotateZ(Math.PI / 2).translate(-0.02, 0.2, -0.09),
-    ball(0.085, TRIM, 0.21, 0.2, 0.09), ball(0.085, TRIM, 0.21, 0.2, -0.09),
+    loft(suit, 10), loft([[0.2, 0, 0, 0.14, 0.17, FUR], [0.31, 0.03, 0, 0.09, 0.1, FUR]], 10),
+    loft([[0.29, 0.05, 0, 0.09, 0.1, FUR], [0.38, 0.06, 0, 0.165, 0.215, FUR], [0.5, 0.05, 0, 0.145, 0.19, FUR], [0.61, 0.03, 0, 0.078, 0.09, FUR]], 10), loft([[0.59, 0.03, 0, 0.066, 0.075, CREAM], [0.71, 0.01, 0, 0.04, 0.045, CREAM]], 8), ball(0.044, '#24161c', 0.725, 0.03, 0),
+    ball(0.09, CREAM, 0.47, -0.01, 0.155), ball(0.09, CREAM, 0.47, -0.01, -0.155), ear(0.135), ear(-0.135),
+    ball(0.062, TRIM, 0.545, 0.135, 0.092), ball(0.062, TRIM, 0.545, 0.135, -0.092), ball(0.05, GLASS, 0.57, 0.155, 0.095), ball(0.05, GLASS, 0.57, 0.155, -0.095), tint(new TorusGeometry(0.152, 0.02, 5, 18), TRIM).scale(1.32, 1, 1).rotateY(Math.PI / 2).translate(0.47, 0.055, 0),
+    tint(new CylinderGeometry(0.075, 0.075, 0.36, 9), TRIM).rotateZ(Math.PI / 2).translate(-0.03, 0.2, 0), ball(0.075, TRIM, 0.15, 0.2, 0), ball(0.075, TRIM, -0.21, 0.2, 0), tint(new CylinderGeometry(0.03, 0.03, 0.09, 6), SOCK).rotateZ(Math.PI / 2).translate(0.24, 0.2, 0),
   ), undefined, false));
-  const limb = (z, side) => { const hip = joint(-0.32, -0.02, z), knee = joint(-0.3, 0, 0); hip.add(mesh(loft([[0.02, 0, 0, 0.075, 0.075, SUIT], [-0.32, 0, 0, 0.055, 0.055, SUIT]], 6), undefined, false), knee); knee.add(mesh(join(loft([[0.02, 0, 0, 0.055, 0.055, SUIT], [-0.2, 0, 0, 0.045, 0.045, SUIT]], 6), loft([[-0.17, 0, 0, 0.03, 0.06, TRIM], [-0.46, 0, side * 0.03, 0.012, 0.13, TRIM]], 6)), undefined, false)); return { hip, knee }; };
-  const legs = [limb(0.08, 1), limb(-0.08, -1)];
-  const arm = (side) => { const j = joint(0.2, 0, 0.17 * side, mesh(join(loft([[0, 0, 0, 0.055, 0.055, SUIT], [0.16, -0.04, side * 0.09, 0.05, 0.05, SUIT], [0.38, -0.05, side * 0.02, 0.04, 0.04, SUIT]], 6), ball(0.05, SKIN, 0.42, -0.05, side * 0.02)), undefined, false)); return j; };
+  // The tail bends in two places
+  const tail = joint(-0.33, 0.05, 0), tip = joint(-0.34, 0, 0); tail.add(mesh(loft([[0.04, 0, 0, 0.045, 0.045, DARK], [-0.1, 0.01, 0, 0.09, 0.1, FUR], [-0.34, 0.02, 0, 0.15, 0.17, FUR], [-0.42, 0.02, 0, 0.09, 0.1, FUR]], 9), undefined, false), tip); tip.add(mesh(join(loft([[0.14, 0.02, 0, 0.08, 0.09, FUR], [0.04, 0.02, 0, 0.152, 0.172, FUR], [-0.14, 0.02, 0, 0.145, 0.165, FUR]], 9), loft([[-0.08, 0.02, 0, 0.1, 0.1, CREAM], [-0.13, 0.02, 0, 0.15, 0.17, CREAM], [-0.26, 0.02, 0, 0.1, 0.11, CREAM], [-0.4, 0.02, 0, 0.012, 0.012, CREAM]], 9)), undefined, false)); root.add(tail);
+  const limb = (z, side) => { const j = joint(-0.32, -0.04, z), knee = joint(-0.24, 0, 0); j.add(mesh(loft([[0.02, 0, 0, 0.07, 0.07, FUR], [-0.26, 0, 0, 0.05, 0.05, FUR]], 6), undefined, false), knee); knee.add(mesh(join(loft([[0.02, 0, 0, 0.05, 0.05, SOCK], [-0.17, 0, 0, 0.042, 0.042, SOCK]], 6), loft([[-0.14, 0, 0, 0.03, 0.055, '#19b5a5'], [-0.42, 0, side * 0.03, 0.012, 0.125, '#19b5a5']], 6)), undefined, false)); return { hip: j, knee }; };
+  const legs = [limb(0.13, 1), limb(-0.13, -1)];
+  const arm = (side) => joint(0.17, 0, 0.17 * side, mesh(join(loft([[0, 0, 0, 0.052, 0.052, FUR], [0.15, -0.04, side * 0.09, 0.048, 0.048, FUR]], 6), loft([[0.15, -0.04, side * 0.09, 0.048, 0.048, SOCK], [0.36, -0.05, side * 0.02, 0.04, 0.04, SOCK]], 6), ball(0.052, SOCK, 0.385, -0.05, side * 0.02)), undefined, false));
   const arms = [arm(1), arm(-1)];
   root.add(...legs.map((l) => l.hip), ...arms);
-  return { root, legs, arms };
+  return { root, legs, arms, tail, tip };
 }
 
 export function makeBeast() {
