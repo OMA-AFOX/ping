@@ -139,10 +139,10 @@ function step(dt) {
   }
   // Your heart gives away how close it is, even in the dark
   s.pulse -= dt; if (nearest < 9 && s.pulse < 0) { const near = 1 - nearest / 9; sound.heart(near); s.pulse = 1.15 - near * 0.65; }
-  $('dread').style.opacity = nearest < 7 ? (1 - nearest / 7) * 0.9 : 0;
+  sound.near(nearest < 9 ? 1 - nearest / 9 : 0); $('dread').style.opacity = nearest < 7 ? (1 - nearest / 7) * 0.9 : 0;
 
   if (Math.hypot(s.exit.x - s.me.x, s.exit.y - s.me.y) < 1.1) {
-    sound.out_(); if (s.level + 1 > best.get()) best.set(s.level + 1); $('dread').style.opacity = 0;
+    sound.out_(); sound.near(0); if (s.level + 1 > best.get()) best.set(s.level + 1); $('dread').style.opacity = 0;
     finish('Way out found', `${s.pingsUsed} ${s.pingsUsed === 1 ? 'ping' : 'pings'}. The next cave has hungrier company.`, `Dive to cave ${s.level + 1}`, s.level + 1);
   }
 }
@@ -165,7 +165,7 @@ addEventListener('keydown', (e) => { if (s.mode !== 'play') return; if (DIR[e.co
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); press = null; });
 
-$('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
+$('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); }); if (sound.isMuted()) $('sound').textContent = 'Sound off';
 $('go').addEventListener('click', () => {
   sound.wake(); if (!s.next || s.next === 1) { ranked(); steered = [0, 0]; } dive(s.next ?? 1); keys.clear(); press = null; $('panel').hidden = true; $('dread').style.opacity = 0; s.mode = 'play';
   setTimeout(ping, 500);

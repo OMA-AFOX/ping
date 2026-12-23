@@ -16,7 +16,8 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `main.js`: the rules, creatures and controls. Difficulty is in `TUNE`.
 - `scene.js`: the 3D sonar picture. The cave is tens of thousands of dots that the graphics card lights up as each ping reaches them.
 - `models.js` and `kit.js`: the fox, the creature and the diving bell, built in code.
-- `sound.js`: every sound, made on the spot. Creatures are heard from the side they are on.
+- `sound.js`: the effects, made on the spot. Creatures are heard from the side they are on.
+- `music.js` and `tune.mp3`: the background tune, made with the program behind [Tailwind](https://github.com/OMA-AFOX/tailwind)'s soundtrack (`soundtrack/games.py` there).
 - `vendor/three.js`: a cut-down build of [three.js](https://threejs.org) (MIT licence).
 
 ## Run it
