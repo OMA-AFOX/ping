@@ -2,6 +2,7 @@
 import { distances, makeCave, rock } from './cave.js';
 import { makeScene } from './scene.js';
 import * as sound from './sound.js';
+import { pausing } from './pause.js';
 import { arcade } from './scores.js';
 
 // Every run starts from one random number and keeps a list of moves, so the scoreboard can play it again to check it.
@@ -168,10 +169,11 @@ addEventListener('blur', () => { keys.clear(); press = null; });
 $('sound').addEventListener('click', (e) => { sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); }); if (sound.isMuted()) $('sound').textContent = 'Sound off';
 $('go').addEventListener('click', () => {
   sound.wake(); if (!s.next || s.next === 1) { ranked(); steered = [0, 0]; } dive(s.next ?? 1); keys.clear(); press = null; $('panel').hidden = true; $('dread').style.opacity = 0; s.mode = 'play';
-  setTimeout(ping, 500);
+  setTimeout(() => { if (!pause.on) ping(); }, 500);
 });
 
 let last = 0;
-function frame(now) { const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; for (acc += dt; acc >= TICK; acc -= TICK) { const play = s.mode === 'play'; step(TICK); if (play) ticks++; } world?.draw(s, dt); requestAnimationFrame(frame); }
+const pause = pausing({ can: () => s.mode === 'play', change: () => { keys.clear(); press = null; } });
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (pause.on) { world?.draw(s, 0); return; } for (acc += dt; acc >= TICK; acc -= TICK) { const play = s.mode === 'play'; step(TICK); if (play) ticks++; } world?.draw(s, dt); }
 dive(1); requestAnimationFrame(frame);
 window.__game = s; window.__ping = ping;
