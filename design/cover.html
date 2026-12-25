@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Ping cover</title>
+<!-- The picture on the Experiments page, posed with the game's own fox, monster and dots. Open it at the size you want and take a screenshot. -->
+<style>body{margin:0;background:#021a2b;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Points, RingGeometry, Scene, ShaderMaterial, Vector3, WebGLRenderer } from '../vendor/three.js';
+import { makeBeast, makeDiver } from '../models.js';
+const W = innerWidth, H = innerHeight, r = new WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1.5);
+const scene = new Scene(), cam = new PerspectiveCamera(40, W / H, 0.1, 80), FOX = new Vector3(1.15, -0.28, 1.4); const SIDE = W / H > 1.8 ? -1.5 : 0; cam.position.set(SIDE, 0.25, 9.2); cam.lookAt(SIDE, 0.05, 0); // the wide one leaves room for words on the left
+let seed = 7; const rnd = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296), noise = (a, z) => Math.sin(a * 3 + z * 0.5) * 0.35 + Math.sin(a * 5 - z * 0.9 + 1) * 0.28 + Math.sin(a * 11 + z * 1.7) * 0.13 + Math.sin(a * 2 + z * 1.3 + 4) * 0.25;
+// Water, lighter down the tunnel
+const water = new Mesh(new PlaneGeometry(90, 60), new ShaderMaterial({ depthWrite: false, vertexShader: 'varying vec2 u; void main(){ u = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; void main(){ float d = length(u * vec2(2.6, 3.)); gl_FragColor = vec4(mix(vec3(.05, .52, .62), vec3(.004, .055, .12), smoothstep(0., .95, d)), 1.); }' })); water.position.z = -30; scene.add(water);
+// The tunnel, in dots, with the ping's rings running along it
+const at = [], tone = [], size = [], c = new Color();
+for (let i = 0; i < 95000; i++) {
+  const z = 5 - Math.pow(rnd(), 1.25) * 30, a = rnd() * Math.PI * 2, k = 1 + noise(a, z) * 0.3, x = Math.cos(a) * 5.9 * k, y = Math.sin(a) * 3.55 * k - 0.1, d = Math.hypot(x - FOX.x, y - FOX.y, z - FOX.z);
+  const band = Math.pow(0.5 + 0.5 * Math.cos((d - 4.6) * 2.05), 7), glow = (0.2 + band * 1.25) * Math.exp(-Math.max(0, d - 4) * 0.075) * (0.45 + rnd() * 0.75); c.set('#1d7fe0').lerp(new Color('#34f0e6'), Math.min(1, band + 0.25)).lerp(new Color('#ffffff'), band * 0.35);
+  at.push(x, y, z); tone.push(c.r * glow, c.g * glow, c.b * glow); size.push(0.7 + rnd() * 0.6 + band * 0.7);
+}
+const points = (p, t, s, scale) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('tone', new Float32BufferAttribute(t, 3)); g.setAttribute('s', new Float32BufferAttribute(s, 1)); const o = new Points(g, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, vertexShader: `attribute vec3 tone; attribute float s; varying vec3 v; void main(){ v = tone; vec4 q = modelViewMatrix * vec4(position, 1.); gl_PointSize = s * ${(H * scale).toFixed(2)} / -q.z; gl_Position = projectionMatrix * q; }`, fragmentShader: 'varying vec3 v; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(v * 1.35, smoothstep(.5, .12, d)); }' })); o.frustumCulled = false; scene.add(o); return o; };
+points(at, tone, size, 0.085);
+// Rings going out from the fox
+for (const [rad, o] of [[1.75, 0.8], [2.6, 0.55], [3.6, 0.36], [4.8, 0.22]]) { const m = new Mesh(new RingGeometry(rad - 0.028, rad + 0.028, 128), new MeshBasicMaterial({ color: '#8ffcff', transparent: true, opacity: o, blending: AdditiveBlending, depthWrite: false })); m.position.copy(FOX); m.position.z -= 3.2; m.scale.setScalar(1.35); scene.add(m); }
+// The fox
+const fox = makeDiver(); fox.root.position.copy(FOX); fox.root.scale.setScalar(2.05); fox.root.rotation.set(0.5, -0.42, 0.1); fox.legs.forEach((l, i) => { l.hip.rotation.z = i ? -0.35 : 0.3; l.knee.rotation.z = i ? -0.35 : 0.05; }); fox.tail.rotation.set(0, 0.25, 0.32); fox.tip.rotation.set(0, 0.2, 0.25); fox.arms[0].rotation.z = 0.25; scene.add(fox.root);
+// What heard it
+const beast = makeBeast(); beast.root.add(new Mesh(beast.lure, new MeshBasicMaterial({ color: '#efffff' }))); beast.root.position.set(-2.75, -0.25, -0.6); beast.root.scale.setScalar(2.25); beast.root.rotation.set(0.06, -0.62, 0.04); beast.jaw.rotation.z = -0.62; beast.tail.rotation.y = 0.4; scene.add(beast.root); beast.root.updateMatrixWorld(true);
+const lure = new Vector3(0.95, 0.86, 0).applyMatrix4(beast.root.matrixWorld), bite = new PointLight('#c8fbff', 26, 7, 1.5); bite.position.copy(lure).add(new Vector3(0.1, 0, 0.7)); scene.add(bite);
+const red = new PointLight('#ff4a30', 60, 9, 1.4); red.position.set(-4.2, 1.6, 2.4); scene.add(red);
+const g = [], gt = [], gs = []; for (const [n, s, k] of [[1, 1.5, 0.5], [26, 7, 0.03]]) for (let i = 0; i < n; i++) { g.push(lure.x, lure.y, lure.z + 0.1); gt.push(0.6 * k, 0.95 * k, k); gs.push(s * (n > 1 ? 1 + i * 0.16 : 5)); } points(g, gt, gs, 0.085);
+// Bubbles and light
+for (let i = 0; i < 15; i++) { const b = 0.045 + rnd() * 0.075, m = new Mesh(new RingGeometry(b * 0.72, b, 20), new MeshBasicMaterial({ color: '#d8fbff', transparent: true, opacity: 0.8 })); m.position.set(FOX.x + 1.55 - i * 0.03 + Math.sin(i * 1.7) * 0.16, FOX.y + 0.75 + i * 0.19, FOX.z + 0.3); scene.add(m); }
+const key = new PointLight('#fff1dc', 46, 9, 1.4), rim = new PointLight('#49e8ff', 40, 9, 1.4); key.position.set(2.6, 2.2, 4.6); rim.position.set(1.2, -1.8, -0.6); scene.add(key, rim, new HemisphereLight('#a5ecff', '#0a3550', 1.5));
+r.render(scene, cam); document.title = 'ready';
+</script>
